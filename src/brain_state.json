@@ -2,70 +2,107 @@
   "rooms": [
     {
       "id": "room_core",
-      "label": "Cortex Router",
-      "anatomy": "Superior cortex · routing backplane",
+      "label": "Command Center",
+      "shortLabel": "Command",
+      "subtitle": "Where work gets organized",
       "position": [0.05, 0.12, 0.05],
       "color": "#22d3ee",
       "quantum_state": "collapsed",
       "artifacts": [
-        { "id": "art_1", "title": "System_Prompt.md", "summary": "Master orchestration rules and tool permissions." },
-        { "id": "art_2", "title": "Task_Queue.json", "summary": "3 pending subtasks awaiting agent assignment." }
+        {
+          "id": "art_1",
+          "title": "System_Prompt.md",
+          "summary": "Simple rules for how your AI helpers should talk and what they can do."
+        },
+        {
+          "id": "art_2",
+          "title": "Task_Queue.json",
+          "summary": "Three small tasks waiting for someone to pick them up."
+        }
       ]
     },
     {
       "id": "room_sandbox",
-      "label": "Frontal Sandbox",
-      "anatomy": "Frontal lobe · action planning",
+      "label": "Try It Out",
+      "shortLabel": "Try it",
+      "subtitle": "Test before you commit",
       "position": [2.95, 0.7, 1.15],
       "color": "#f59e0b",
       "quantum_state": "superposition",
-      "branches": ["Branch A: REST API", "Branch B: GraphQL"],
+      "branches": [
+        { "value": "Branch A: REST API", "label": "Keep it simple — one clear way in and out" },
+        { "value": "Branch B: GraphQL", "label": "More flexible — ask for exactly what you need" }
+      ],
       "artifacts": [
-        { "id": "art_4", "title": "Draft_Server.py", "summary": "Two competing endpoint implementations under evaluation." }
+        {
+          "id": "art_4",
+          "title": "Draft_Server.py",
+          "summary": "Two versions of the same idea are being compared. Pick one when you are ready."
+        }
       ]
     },
     {
       "id": "room_memory",
-      "label": "Temporal Vault",
-      "anatomy": "Temporal lobe · context memory",
+      "label": "Your Notes",
+      "shortLabel": "Notes",
+      "subtitle": "Context to remember",
       "position": [-2.45, -0.35, 0.55],
       "color": "#a855f7",
       "quantum_state": "collapsed",
       "artifacts": [
-        { "id": "art_3", "title": "Project_Spec.md", "summary": "Core architecture requirements and schema definitions." }
+        {
+          "id": "art_3",
+          "title": "Project_Spec.md",
+          "summary": "What you are building and the must-have requirements."
+        }
       ]
     },
     {
       "id": "room_parietal",
-      "label": "Parietal Mesh",
-      "anatomy": "Parietal lobe · association",
+      "label": "Big Picture",
+      "shortLabel": "Overview",
+      "subtitle": "How pieces fit together",
       "position": [0.2, 1.72, -1.05],
       "color": "#2dd4bf",
       "quantum_state": "collapsed",
       "artifacts": [
-        { "id": "art_5", "title": "Attention_Map.json", "summary": "Which signals the cortex is binding this cycle." }
+        {
+          "id": "art_5",
+          "title": "Attention_Map.json",
+          "summary": "What deserves focus this round."
+        }
       ]
     },
     {
       "id": "room_occipital",
-      "label": "Occipital Field",
-      "anatomy": "Occipital lobe · inbound signal",
+      "label": "New Input",
+      "shortLabel": "Inbox",
+      "subtitle": "Ideas and messages coming in",
       "position": [-2.85, 1.2, 0.2],
       "color": "#818cf8",
       "quantum_state": "collapsed",
       "artifacts": [
-        { "id": "art_6", "title": "Ingress_Buffer.log", "summary": "Raw observations waiting to be routed inward." }
+        {
+          "id": "art_6",
+          "title": "Ingress_Buffer.log",
+          "summary": "Fresh items that have not been sorted yet."
+        }
       ]
     },
     {
       "id": "room_cerebellum",
-      "label": "Cerebellar Loop",
-      "anatomy": "Cerebellum · timing and correction",
+      "label": "Polish",
+      "shortLabel": "Polish",
+      "subtitle": "Small fixes and follow-ups",
       "position": [2.05, -1.45, -0.15],
       "color": "#fb7185",
       "quantum_state": "collapsed",
       "artifacts": [
-        { "id": "art_7", "title": "Motor_Corrections.md", "summary": "Fine adjustments applied after each routed action." }
+        {
+          "id": "art_7",
+          "title": "Motor_Corrections.md",
+          "summary": "Little adjustments made after the last step ran."
+        }
       ]
     }
   ],
@@ -81,19 +118,19 @@
   "agents": [
     {
       "id": "agent_architect",
-      "name": "Architect-01",
+      "name": "Planner",
       "color": "#22d3ee",
       "current_room": "room_core",
       "status": "routing",
-      "thought": "Analyzing task dependencies..."
+      "thought": "Figuring out what should happen first..."
     },
     {
       "id": "agent_builder",
-      "name": "Builder-02",
+      "name": "Doer",
       "color": "#fbbf24",
       "current_room": "room_sandbox",
       "status": "branching",
-      "thought": "Testing parallel API schemas in superposition."
+      "thought": "Trying two approaches to see which works better."
     }
   ]
 }
