@@ -3,8 +3,9 @@
     {
       "id": "room_core",
       "label": "Cortex Router",
-      "position": [0, 2.5, 0],
-      "color": "#38bdf8",
+      "anatomy": "Superior cortex · routing backplane",
+      "position": [0.05, 0.12, 0.05],
+      "color": "#22d3ee",
       "quantum_state": "collapsed",
       "artifacts": [
         { "id": "art_1", "title": "System_Prompt.md", "summary": "Master orchestration rules and tool permissions." },
@@ -12,9 +13,22 @@
       ]
     },
     {
+      "id": "room_sandbox",
+      "label": "Frontal Sandbox",
+      "anatomy": "Frontal lobe · action planning",
+      "position": [2.95, 0.7, 1.15],
+      "color": "#f59e0b",
+      "quantum_state": "superposition",
+      "branches": ["Branch A: REST API", "Branch B: GraphQL"],
+      "artifacts": [
+        { "id": "art_4", "title": "Draft_Server.py", "summary": "Two competing endpoint implementations under evaluation." }
+      ]
+    },
+    {
       "id": "room_memory",
-      "label": "Context Vault",
-      "position": [-4.5, -1.5, 1.5],
+      "label": "Temporal Vault",
+      "anatomy": "Temporal lobe · context memory",
+      "position": [-2.45, -0.35, 0.55],
       "color": "#a855f7",
       "quantum_state": "collapsed",
       "artifacts": [
@@ -22,20 +36,47 @@
       ]
     },
     {
-      "id": "room_sandbox",
-      "label": "Execution Sandbox",
-      "position": [4.5, -1.5, -1.5],
-      "color": "#f59e0b",
-      "quantum_state": "superposition",
-      "branches": ["Branch A: REST API", "Branch B: GraphQL"],
+      "id": "room_parietal",
+      "label": "Parietal Mesh",
+      "anatomy": "Parietal lobe · association",
+      "position": [0.2, 1.72, -1.05],
+      "color": "#2dd4bf",
+      "quantum_state": "collapsed",
       "artifacts": [
-        { "id": "art_4", "title": "Draft_Server.py", "summary": "Two competing endpoint implementations under evaluation." }
+        { "id": "art_5", "title": "Attention_Map.json", "summary": "Which signals the cortex is binding this cycle." }
+      ]
+    },
+    {
+      "id": "room_occipital",
+      "label": "Occipital Field",
+      "anatomy": "Occipital lobe · inbound signal",
+      "position": [-2.85, 1.2, 0.2],
+      "color": "#818cf8",
+      "quantum_state": "collapsed",
+      "artifacts": [
+        { "id": "art_6", "title": "Ingress_Buffer.log", "summary": "Raw observations waiting to be routed inward." }
+      ]
+    },
+    {
+      "id": "room_cerebellum",
+      "label": "Cerebellar Loop",
+      "anatomy": "Cerebellum · timing and correction",
+      "position": [2.05, -1.45, -0.15],
+      "color": "#fb7185",
+      "quantum_state": "collapsed",
+      "artifacts": [
+        { "id": "art_7", "title": "Motor_Corrections.md", "summary": "Fine adjustments applied after each routed action." }
       ]
     }
   ],
   "synapses": [
-    { "id": "syn_1", "source": "room_core", "target": "room_memory", "activity": 0.9 },
-    { "id": "syn_2", "source": "room_core", "target": "room_sandbox", "activity": 0.6 }
+    { "id": "syn_frontal", "source": "room_core", "target": "room_sandbox", "activity": 0.85 },
+    { "id": "syn_temporal", "source": "room_core", "target": "room_memory", "activity": 0.95 },
+    { "id": "syn_parietal", "source": "room_core", "target": "room_parietal", "activity": 0.7 },
+    { "id": "syn_occipital", "source": "room_core", "target": "room_occipital", "activity": 0.62 },
+    { "id": "syn_cerebellum", "source": "room_core", "target": "room_cerebellum", "activity": 0.55 },
+    { "id": "syn_arcuate", "source": "room_memory", "target": "room_sandbox", "activity": 0.4 },
+    { "id": "syn_dorsal", "source": "room_parietal", "target": "room_occipital", "activity": 0.35 }
   ],
   "agents": [
     {
