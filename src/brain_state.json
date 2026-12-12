@@ -1,0 +1,58 @@
+{
+  "rooms": [
+    {
+      "id": "room_core",
+      "label": "Cortex Router",
+      "position": [0, 2.5, 0],
+      "color": "#38bdf8",
+      "quantum_state": "collapsed",
+      "artifacts": [
+        { "id": "art_1", "title": "System_Prompt.md", "summary": "Master orchestration rules and tool permissions." },
+        { "id": "art_2", "title": "Task_Queue.json", "summary": "3 pending subtasks awaiting agent assignment." }
+      ]
+    },
+    {
+      "id": "room_memory",
+      "label": "Context Vault",
+      "position": [-4.5, -1.5, 1.5],
+      "color": "#a855f7",
+      "quantum_state": "collapsed",
+      "artifacts": [
+        { "id": "art_3", "title": "Project_Spec.md", "summary": "Core architecture requirements and schema definitions." }
+      ]
+    },
+    {
+      "id": "room_sandbox",
+      "label": "Execution Sandbox",
+      "position": [4.5, -1.5, -1.5],
+      "color": "#f59e0b",
+      "quantum_state": "superposition",
+      "branches": ["Branch A: REST API", "Branch B: GraphQL"],
+      "artifacts": [
+        { "id": "art_4", "title": "Draft_Server.py", "summary": "Two competing endpoint implementations under evaluation." }
+      ]
+    }
+  ],
+  "synapses": [
+    { "id": "syn_1", "source": "room_core", "target": "room_memory", "activity": 0.9 },
+    { "id": "syn_2", "source": "room_core", "target": "room_sandbox", "activity": 0.6 }
+  ],
+  "agents": [
+    {
+      "id": "agent_architect",
+      "name": "Architect-01",
+      "color": "#22d3ee",
+      "current_room": "room_core",
+      "status": "routing",
+      "thought": "Analyzing task dependencies..."
+    },
+    {
+      "id": "agent_builder",
+      "name": "Builder-02",
+      "color": "#fbbf24",
+      "current_room": "room_sandbox",
+      "status": "branching",
+      "thought": "Testing parallel API schemas in superposition."
+    }
+  ]
+}
