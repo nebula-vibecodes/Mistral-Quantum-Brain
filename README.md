@@ -12,6 +12,18 @@ src/brain_state.json      Initial scene state (rooms, synapses, agents)
 server/telemetry_server.py  FastAPI WebSocket telemetry server
 ```
 
+## Experimental: Chrome on-device AI
+
+In **Workflow Map**, the sidebar can use Chrome’s [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) (Gemini Nano) when available. **Ask on this device** bundles the selected area’s saved notes and sends your question locally; the answer is stored under **Suggestion from this device**.
+
+Requirements (experimental, changing frequently):
+
+- Desktop **Chrome 138+** with built-in AI / Prompt API enabled for your profile
+- A user gesture (button tap) to start the model download on first use
+- Enough disk space for the on-device model
+
+Other browsers still work with **Save note** only. Nothing is sent to your Python telemetry server for on-device answers.
+
 ## Run
 
 Frontend:
