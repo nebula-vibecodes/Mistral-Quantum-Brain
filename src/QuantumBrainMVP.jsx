@@ -3,8 +3,72 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Line, Html, Sphere } from '@react-three/drei';
 import * as THREE from 'three';
 import initialData from './brain_state.json';
+import {
+  APP_NAME,
+  ROOM_HELP,
+  agentStatusLabel,
+  branchButtonLabel,
+  branchValue,
+  connectionLabel,
+  friendlyArtifactTitle,
+  roomNeedsChoice,
+  roomStatusLabel,
+} from './simpleCopy';
 
 const CORE_ROOM_ID = 'room_core';
+const WELCOME_KEY = 'workflow-map-welcome-dismissed';
+
+function WelcomeCard({ onDismiss }) {
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
+      <p className="font-semibold text-white">New here? Start in 30 seconds</p>
+      <ol className="list-decimal list-inside space-y-1 text-slate-300 text-xs leading-relaxed">
+        <li>Pick an area below, or click a shape in the map.</li>
+        <li>Read what is saved there and which helpers are active.</li>
+        <li>Type a plain request at the bottom and hit Send.</li>
+      </ol>
+      <p className="text-xs text-slate-400">Drag the map to rotate. No code or setup required.</p>
+      <button
+        type="button"
+        onClick={onDismiss}
+        className="text-xs font-medium text-cyan-400 hover:text-cyan-300"
+      >
+        Got it — hide this
+      </button>
+    </div>
+  );
+}
+
+function RoomPicker({ rooms, selectedRoomId, onSelect }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-slate-400">Jump to an area</p>
+      <div className="flex flex-col gap-1.5">
+        {rooms.map((room) => {
+          const selected = room.id === selectedRoomId;
+          const choice = roomNeedsChoice(room);
+          return (
+            <button
+              key={room.id}
+              type="button"
+              onClick={() => onSelect(room.id)}
+              className={`text-left rounded-lg px-3 py-2 text-sm border transition ${
+                selected
+                  ? 'bg-cyan-950/50 border-cyan-700 text-white'
+                  : 'bg-slate-900/40 border-slate-800 text-slate-300 hover:border-slate-600'
+              }`}
+            >
+              <span className="font-medium">{room.label}</span>
+              {choice && (
+                <span className="ml-2 text-[11px] text-amber-300 font-normal">Needs your choice</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function foldedSphereGeometry(radius, detail, bias) {
   const geometry = new THREE.IcosahedronGeometry(radius, detail);
@@ -163,13 +227,13 @@ function CortexRouter({ room, isSelected, onSelect }) {
         <button
           type="button"
           onClick={() => onSelect(room)}
-          className={`cursor-pointer px-2 py-1 rounded text-xs font-mono whitespace-nowrap border ${
+          className={`cursor-pointer px-2 py-1 rounded text-[11px] whitespace-nowrap border ${
             isSelected
               ? 'bg-cyan-100 text-slate-950 border-cyan-200 font-bold'
               : 'bg-slate-950/85 text-cyan-100 border-cyan-800'
           }`}
         >
-          {room.label}
+          {room.shortLabel || room.label}
         </button>
       </Html>
     </group>
@@ -215,15 +279,15 @@ function VagueRoom({ room, isSelected, onSelect }) {
         <button
           type="button"
           onClick={() => onSelect(room)}
-          className={`cursor-pointer px-2 py-1 rounded text-[10px] font-mono whitespace-nowrap border ${
+          className={`cursor-pointer px-2 py-1 rounded text-[11px] whitespace-nowrap border ${
             isSelected
               ? 'bg-white text-black border-white font-bold'
               : 'bg-slate-950/75 text-slate-300 border-slate-700'
           }`}
         >
-          {room.label}
-          {room.quantum_state === 'superposition' && (
-            <span className="ml-1.5 text-rose-400">[SUPERPOSITION]</span>
+          {room.shortLabel || room.label}
+          {roomNeedsChoice(room) && (
+            <span className="ml-1 text-amber-300 text-[10px]">· choice</span>
           )}
         </button>
       </Html>
@@ -294,8 +358,8 @@ function AgentOrb({ agent, rooms, index }) {
         <meshStandardMaterial color={agent.color} emissive={agent.color} emissiveIntensity={2.4} />
       </Sphere>
       <Html position={[0, 0.36, 0]} center>
-        <div className="bg-black/80 text-[10px] font-mono text-cyan-200 px-1.5 py-0.5 rounded border border-cyan-900 whitespace-nowrap">
-          {agent.name}: {agent.status}
+        <div className="bg-black/85 text-[10px] text-cyan-100 px-2 py-0.5 rounded-md border border-slate-700 whitespace-nowrap">
+          {agent.name}
         </div>
       </Html>
     </group>
@@ -332,7 +396,17 @@ export default function QuantumBrainMVP() {
   const [selectedRoomId, setSelectedRoomId] = useState(CORE_ROOM_ID);
   const [promptInput, setPromptInput] = useState('');
   const [wsConnected, setWsConnected] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(
+    () => typeof window !== 'undefined' && !window.localStorage.getItem(WELCOME_KEY)
+  );
   const wsRef = useRef(null);
+
+  const dismissWelcome = () => {
+    window.localStorage.setItem(WELCOME_KEY, '1');
+    setShowWelcome(false);
+  };
+
+  const connection = connectionLabel(wsConnected);
 
   useEffect(() => {
     let ws;
@@ -389,7 +463,7 @@ export default function QuantumBrainMVP() {
                   ...room.artifacts,
                   {
                     id: `art_${Date.now()}`,
-                    title: 'User_Directive.txt',
+                    title: 'Injected_Directive.md',
                     summary: promptInput,
                   },
                 ],
@@ -401,13 +475,17 @@ export default function QuantumBrainMVP() {
     setPromptInput('');
   };
 
-  const handleCollapseRoom = (branchName) => {
+  const handleCollapseRoom = (branchKey) => {
+    const room = brainState.rooms.find((r) => r.id === selectedRoomId);
+    const branchEntry = room?.branches?.find((b) => branchValue(b) === branchKey);
+    const choiceLabel = branchEntry ? branchButtonLabel(branchEntry) : branchKey;
+
     if (wsConnected && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(
         JSON.stringify({
           type: 'COLLAPSE_ROOM',
           room_id: selectedRoomId,
-          branch: branchName,
+          branch: branchKey,
         })
       );
       return;
@@ -415,21 +493,22 @@ export default function QuantumBrainMVP() {
 
     setBrainState((prev) => ({
       ...prev,
-      rooms: prev.rooms.map((room) =>
-        room.id === selectedRoomId
+      rooms: prev.rooms.map((r) =>
+        r.id === selectedRoomId
           ? {
-              ...room,
+              ...r,
               quantum_state: 'collapsed',
+              branches: [],
               artifacts: [
-                ...room.artifacts,
+                ...r.artifacts,
                 {
                   id: `art_${Date.now()}`,
                   title: 'Collapsed_Decision.md',
-                  summary: `Selected state: ${branchName}`,
+                  summary: `You chose: ${choiceLabel}`,
                 },
               ],
             }
-          : room
+          : r
       ),
     }));
   };
@@ -437,15 +516,20 @@ export default function QuantumBrainMVP() {
   return (
     <div className="flex h-screen w-screen bg-[#01040c] text-slate-100 font-sans overflow-hidden">
       <div className="flex-1 relative">
-        <div className="absolute top-4 left-4 z-10 flex items-center gap-3 bg-slate-950/90 border border-cyan-900 px-3 py-2 rounded-lg text-xs font-mono">
-          <span
-            className={`h-2.5 w-2.5 rounded-full ${
-              wsConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-            }`}
-          />
-          <span>
-            {wsConnected ? 'TELEMETRY: LIVE (WS)' : 'TELEMETRY: LOCAL MOCK'}
-          </span>
+        <div className="absolute top-4 left-4 z-10 max-w-xs bg-slate-950/90 border border-slate-800 px-3 py-2 rounded-lg text-xs text-slate-200">
+          <div className="flex items-center gap-2">
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                wsConnected ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+              }`}
+            />
+            <span className="font-medium">{connection.title}</span>
+          </div>
+          <p className="text-[11px] text-slate-400 mt-1 leading-snug">{connection.detail}</p>
+        </div>
+
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 pointer-events-none text-center text-[11px] text-slate-500 bg-slate-950/60 px-3 py-1 rounded-full border border-slate-800/80">
+          Click a bubble to see what is inside · drag to rotate
         </div>
 
         <Canvas camera={{ position: [4.4, 1.35, 9.8], fov: 36 }}>
@@ -502,53 +586,75 @@ export default function QuantumBrainMVP() {
         </Canvas>
       </div>
 
-      <div className="w-96 bg-slate-950 border-l border-cyan-950 flex flex-col justify-between p-5 overflow-y-auto">
+      <div className="w-[22rem] sm:w-96 bg-slate-950 border-l border-slate-800 flex flex-col p-5 overflow-y-auto gap-5">
+        <header>
+          <h1 className="text-lg font-semibold text-white">{APP_NAME}</h1>
+          <p className="text-xs text-slate-400 mt-0.5">See where your AI helpers are focusing.</p>
+        </header>
+
+        {showWelcome && <WelcomeCard onDismiss={dismissWelcome} />}
+
+        <RoomPicker rooms={brainState.rooms} selectedRoomId={selectedRoomId} onSelect={setSelectedRoomId} />
+
         {selectedRoom ? (
-          <div className="space-y-6">
+          <div className="space-y-5 border-t border-slate-800 pt-5">
             <div>
-              <div className="text-xs font-mono text-cyan-700 uppercase tracking-wider">
-                Room Inspector
-              </div>
-              <h2 className="text-xl font-bold text-white mt-1">{selectedRoom.label}</h2>
-              {selectedRoom.anatomy && (
-                <p className="text-xs text-slate-400 mt-1">{selectedRoom.anatomy}</p>
+              <h2 className="text-xl font-semibold text-white">{selectedRoom.label}</h2>
+              {selectedRoom.subtitle && (
+                <p className="text-sm text-slate-400 mt-0.5">{selectedRoom.subtitle}</p>
               )}
-              <span className="inline-block mt-2 text-xs font-mono px-2 py-0.5 rounded bg-slate-900 text-cyan-300 border border-cyan-900">
-                State: {selectedRoom.quantum_state}
+              <p className="text-sm text-slate-300 mt-3 leading-relaxed">
+                {ROOM_HELP[selectedRoom.id] ?? 'Notes and activity for this part of your workflow.'}
+              </p>
+              <span
+                className={`inline-block mt-3 text-xs px-2.5 py-1 rounded-full ${
+                  roomNeedsChoice(selectedRoom)
+                    ? 'bg-amber-950/60 text-amber-200 border border-amber-800/50'
+                    : 'bg-slate-900 text-slate-300 border border-slate-800'
+                }`}
+              >
+                {roomStatusLabel(selectedRoom)}
               </span>
             </div>
 
-            {selectedRoom.quantum_state === 'superposition' && (
-              <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800/60 space-y-2">
-                <div className="text-xs font-mono text-rose-300 font-semibold">
-                  SUPERPOSITION DETECTED — COLLAPSE STATE:
-                </div>
+            {roomNeedsChoice(selectedRoom) && (
+              <div className="p-4 rounded-xl bg-amber-950/25 border border-amber-800/40 space-y-3">
+                <p className="text-sm font-medium text-amber-100">Two options are open. Pick one:</p>
                 <div className="flex flex-col gap-2">
-                  {selectedRoom.branches?.map((branch) => (
-                    <button
-                      key={branch}
-                      onClick={() => handleCollapseRoom(branch)}
-                      className="text-left text-xs bg-rose-900/50 hover:bg-rose-800 text-white px-3 py-2 rounded border border-rose-700 transition"
-                    >
-                      Commit {branch}
-                    </button>
-                  ))}
+                  {selectedRoom.branches?.map((branch) => {
+                    const key = branchValue(branch);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleCollapseRoom(key)}
+                        className="text-left text-sm bg-slate-900/80 hover:bg-slate-800 text-white px-3 py-2.5 rounded-lg border border-slate-700 transition"
+                      >
+                        {branchButtonLabel(branch)}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             <div>
-              <h3 className="text-xs font-mono text-slate-400 uppercase mb-2">
-                Active Agents ({agentsInRoom.length})
+              <h3 className="text-sm font-medium text-slate-200 mb-2">
+                Helpers here ({agentsInRoom.length})
               </h3>
               {agentsInRoom.length === 0 ? (
-                <p className="text-xs text-slate-500 italic">No agents in this room.</p>
+                <p className="text-sm text-slate-500">Nobody here right now.</p>
               ) : (
                 <div className="space-y-2">
                   {agentsInRoom.map((agent) => (
-                    <div key={agent.id} className="p-2.5 rounded bg-slate-950 border border-slate-800 text-xs">
-                      <div className="font-bold text-cyan-300">{agent.name}</div>
-                      <div className="text-slate-400 mt-1">{agent.thought}</div>
+                    <div key={agent.id} className="p-3 rounded-lg bg-slate-900/50 border border-slate-800 text-sm">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-medium text-cyan-200">{agent.name}</span>
+                        <span className="text-[11px] text-slate-500 shrink-0">
+                          {agentStatusLabel(agent.status)}
+                        </span>
+                      </div>
+                      <p className="text-slate-400 mt-1 text-xs leading-relaxed">{agent.thought}</p>
                     </div>
                   ))}
                 </div>
@@ -556,14 +662,16 @@ export default function QuantumBrainMVP() {
             </div>
 
             <div>
-              <h3 className="text-xs font-mono text-slate-400 uppercase mb-2">
-                Context Artifacts ({selectedRoom.artifacts.length})
+              <h3 className="text-sm font-medium text-slate-200 mb-2">
+                Saved here ({selectedRoom.artifacts.length})
               </h3>
               <div className="space-y-2">
                 {selectedRoom.artifacts.map((art) => (
-                  <div key={art.id} className="p-3 rounded bg-slate-950 border border-slate-800">
-                    <div className="text-xs font-mono font-semibold text-amber-300">{art.title}</div>
-                    <p className="text-xs text-slate-300 mt-1">{art.summary}</p>
+                  <div key={art.id} className="p-3 rounded-lg bg-slate-900/50 border border-slate-800">
+                    <div className="text-sm font-medium text-amber-200/90">
+                      {friendlyArtifactTitle(art.title)}
+                    </div>
+                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">{art.summary}</p>
                   </div>
                 ))}
               </div>
@@ -571,21 +679,25 @@ export default function QuantumBrainMVP() {
           </div>
         ) : null}
 
-        <form onSubmit={handleInjectPrompt} className="pt-4 border-t border-slate-800">
-          <label className="block text-xs font-mono text-slate-400 mb-2">
-            INJECT CONTEXT / DIRECTIVE TO ROOM
+        <form onSubmit={handleInjectPrompt} className="mt-auto pt-4 border-t border-slate-800">
+          <label className="block text-sm font-medium text-slate-200 mb-1">
+            Ask something for this area
           </label>
+          <p className="text-[11px] text-slate-500 mb-2 leading-snug">
+            Write like you would to a coworker. Example: &ldquo;Summarize my notes&rdquo; or &ldquo;Pick the
+            simpler option.&rdquo;
+          </p>
           <div className="flex gap-2">
             <input
               type="text"
               value={promptInput}
               onChange={(event) => setPromptInput(event.target.value)}
-              placeholder="e.g., Audit schema edge cases..."
-              className="flex-1 bg-slate-950 border border-slate-700 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+              placeholder="What should happen next?"
+              className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-600"
             />
             <button
               type="submit"
-              className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-3 py-2 rounded transition"
+              className="bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition shrink-0"
             >
               Send
             </button>

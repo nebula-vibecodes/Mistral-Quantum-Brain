@@ -15,10 +15,10 @@ ROOM_IDS = [r["id"] for r in brain_state["rooms"]]
 clients: set[WebSocket] = set()
 
 THOUGHTS = [
-    "Cross-referencing vector embeddings...",
-    "Evaluating branch token overhead...",
-    "Writing context artifact to room vault...",
-    "Requesting peer review across synapse...",
+    "Checking what should happen next...",
+    "Comparing two ways to do this...",
+    "Saving a note for later...",
+    "Asking for a quick second look...",
 ]
 
 
