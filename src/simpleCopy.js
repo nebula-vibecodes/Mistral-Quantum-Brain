@@ -55,6 +55,7 @@ export function friendlyArtifactTitle(title) {
     'User_Directive.txt': 'Your message',
     'Injected_Directive.md': 'Your message',
     'Collapsed_Decision.md': 'Choice you made',
+    'Local_AI_Suggestion.md': 'Suggestion from this device',
   };
   return map[title] ?? title.replace(/_/g, ' ').replace(/\.(md|json|txt|py|log)$/i, '');
 }
