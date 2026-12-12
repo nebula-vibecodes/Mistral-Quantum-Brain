@@ -1,0 +1,14 @@
+---
+description: Quantum Brain mind-palace visualizer — stack, commands, WS protocol, conventions
+globs: ["src/**", "server/**", "*.json"]
+alwaysApply: true
+---
+
+Read AGENTS.md at the repo root first — it is the full agent context for this project. The essentials:
+
+- Stack: Vite + React 18 + Tailwind 3 + three.js (@react-three/fiber, @react-three/drei) frontend; FastAPI WebSocket backend in `server/` on `ws://127.0.0.1:8000/ws`.
+- `src/QuantumBrainMVP.jsx` is the entire frontend. `src/brain_state.json` is the seed scene state and the shape of every `STATE_UPDATE` payload.
+- State flow: WS connected → server state is source of truth, mutations go over the wire and are broadcast to all clients. Offline → identical mutations applied locally (`TELEMETRY: LOCAL MOCK`).
+- Protocol: client sends `INJECT_PROMPT {room_id, prompt}` and `COLLAPSE_ROOM {room_id, branch}`; server replies/broadcasts `STATE_UPDATE {payload}`.
+- Verify before committing: `npm run build`; `python3 -m py_compile server/*.py`; for WS changes run `python server/test_ws_client.py` against a running server.
+- Gotchas: StrictMode double-mount (preserve the disposed-flag/reconnect pattern), one socket per app via `wsRef`, server binds 127.0.0.1 on purpose, artifact ids must be unique epoch-ms strings for React keys.
